@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Asistente de Planta · Chifles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --c-primary:   #3B5E0A;
+  --c-mid:       #4E7A10;
+  --c-light:     #7CB518;
+  --c-cream:     #F4FAE8;
+  --c-cream2:    #E8F5CC;
+  --c-accent:    #F5C518;
+  --c-bg:        #EEF5E0;
+  --c-border:    #C8DFA0;
+  --c-txt:       #1E300A;
+  --c-txt-sub:   #5A7A30;
+
+  --verde:   #1B5E20; --verde-lt:  #E8F5E9;
+  --ambar:   #E65100; --ambar-lt:  #FFF3E0;
+  --rojo:    #B71C1C; --rojo-lt:   #FFEBEE;
+  --azul:    #0D47A1; --azul-lt:   #E3F2FD;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--c-bg);color:var(--c-txt);min-height:100vh}
+
+header{background:var(--c-primary);padding:14px 18px 10px}
+.h-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px}
+.btn-dashboard{background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:6px;padding:5px 11px;font-size:0.78rem;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn-dashboard:hover{background:rgba(255,255,255,0.28)}
+.h-empresa{font-family:'DM Serif Display',serif;color:var(--c-accent);font-size:16px;line-height:1.2}
+.h-sub{margin-top:3px}
+.h-sub a{color:var(--c-cream);font-size:11px;opacity:.8;text-decoration:none}
+.h-sub a:hover{opacity:1;text-decoration:underline}
+.h-badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600;white-space:nowrap}
+.h-title{text-align:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15)}
+.h-title span{font-family:'DM Serif Display',serif;font-size:19px;color:#fff;letter-spacing:.05em}
+
+.sync-bar{background:var(--c-mid);color:var(--c-cream);font-size:11px;padding:6px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn-sync{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:4px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-sync:hover{background:rgba(255,255,255,.25)}
+
+.lote-bar{background:var(--c-cream2);border-bottom:1px solid var(--c-border);padding:7px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lote-id{font-family:'DM Serif Display',serif;color:var(--c-primary);font-size:14px}
+.lote-fecha{font-size:11px;color:var(--c-txt-sub)}
+
+.wrap{padding:14px 16px;max-width:700px;margin:0 auto}
+.inputs-card{background:#fff;border-radius:12px;border:1px solid var(--c-border);padding:14px;margin-bottom:12px}
+.sec-label{font-size:10px;font-weight:600;color:var(--c-txt-sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.inputs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:11px;color:var(--c-txt-sub);font-weight:500}
+.field input,.field select{border:1px solid var(--c-border);border-radius:7px;padding:8px 10px;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--c-cream);color:var(--c-txt);font-weight:500}
+.field input:focus,.field select:focus{outline:none;border-color:var(--c-mid);background:#fff}
+
+.tabs{display:flex;gap:4px;margin-bottom:12px;background:#fff;border-radius:10px;border:1px solid var(--c-border);padding:4px}
+.tab{flex:1;border:none;border-radius:7px;padding:9px 8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;background:transparent;color:var(--c-txt-sub);transition:all .2s;text-align:center}
+.tab.active{background:var(--c-primary);color:var(--c-accent)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:10px;padding:12px 14px;border:1px solid var(--c-border)}
+.kpi-l{font-size:10px;color:var(--c-txt-sub);margin-bottom:4px;font-weight:500;line-height:1.3}
+.kpi-v{font-size:22px;font-weight:600;color:var(--c-primary);line-height:1}
+.kpi-u{font-size:10px;color:var(--c-txt-sub);margin-top:3px}
+.kpi.hl{border-color:var(--c-mid);background:var(--c-cream)}
+.kpi.ok{border-color:var(--verde);background:var(--verde-lt)}
+.kpi.warn{border-color:var(--ambar);background:var(--ambar-lt)}
+.kpi.info{border-color:var(--azul);background:var(--azul-lt)}
+.kpi-v.verde{color:var(--verde)}
+.kpi-v.azul{color:var(--azul)}
+
+.flujo-card{background:#fff;border-radius:12px;border:1px solid var(--c-border);padding:14px;margin-bottom:12px}
+.flujo-legend{display:flex;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--c-txt-sub)}
+.leg-dot{width:10px;height:10px;border-radius:50%}
+.leg-dot.rojo{background:var(--rojo)}
+.leg-dot.ambar{background:var(--ambar)}
+.leg-dot.verde{background:var(--verde)}
+.flujo-head{display:grid;grid-template-columns:1fr 90px 70px 90px;gap:6px;font-size:10px;font-weight:600;color:var(--c-txt-sub);padding:0 10px 6px;border-bottom:1px solid var(--c-border);margin-bottom:6px}
+.etapa-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;margin-bottom:4px;transition:background .15s}
+.etapa-row:hover{background:var(--c-cream)}
+.etapa-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+.etapa-num.verde{background:var(--verde)}
+.etapa-num.ambar{background:var(--ambar)}
+.etapa-num.rojo{background:var(--rojo)}
+.etapa-info{flex:1;min-width:0}
+.etapa-nombre{font-size:12px;font-weight:600;color:var(--c-txt)}
+.etapa-sub{font-size:10px;color:var(--c-txt-sub)}
+.etapa-bar-wrap{width:90px;flex-shrink:0}
+.etapa-bar-bg{background:var(--c-bg);border-radius:4px;height:6px;overflow:hidden}
+.etapa-bar-fill{height:6px;border-radius:4px;transition:width .4s}
+.etapa-bar-pct{font-size:10px;color:var(--c-txt-sub);margin-top:2px;text-align:right}
+.etapa-batch{width:70px;flex-shrink:0;text-align:center;font-size:12px;font-weight:600;color:var(--c-txt)}
+.etapa-badge{width:90px;flex-shrink:0;text-align:center}
+.badge{display:inline-block;font-size:10px;padding:3px 9px;border-radius:12px;font-weight:600}
+.badge-verde{background:var(--verde);color:#fff}
+.badge-ambar{background:var(--ambar);color:#fff}
+.badge-rojo{background:var(--rojo);color:#fff}
+.etapa-arrow{text-align:center;color:var(--c-txt-sub);font-size:14px;padding:2px 0 2px 16px}
+
+.p3-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+
+.btn-guardar{width:100%;background:var(--c-primary);color:var(--c-cream);border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:.03em;margin-bottom:14px;transition:background .2s}
+.btn-guardar:hover{background:var(--c-mid)}
+.msg-guardado{border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:12px;display:none}
+.msg-guardado.ok{background:var(--verde-lt);border:1px solid var(--verde);color:var(--verde)}
+.msg-guardado.err{background:var(--rojo-lt);border:1px solid var(--rojo);color:var(--rojo)}
+
+.hist-card{background:#fff;border-radius:12px;border:1px solid var(--c-border);padding:14px}
+.hist-empty{font-size:12px;color:var(--c-txt-sub);text-align:center;padding:20px 0}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{background:var(--c-primary);color:var(--c-accent);padding:7px 8px;text-align:left;font-weight:600;font-size:10px}
+td{padding:7px 8px;border-bottom:1px solid #D8EDB0;color:var(--c-txt);vertical-align:middle}
+tr:last-child td{border:none}
+tr:nth-child(even) td{background:#F6FAEE}
+
+@media(max-width:480px){
+  .inputs-grid{grid-template-columns:1fr 1fr}
+  .flujo-head{display:none}
+  .etapa-bar-wrap,.etapa-batch{display:none}
+  .kpi-v{font-size:18px}
+  .p3-inputs{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-top">
+    <div>
+      <div class="h-empresa">FRITADOS AMAZÓNICOS SRL</div>
+      <div class="h-sub"><a href="https://www.facebook.com/CiteHuallaga" target="_blank">CITEagroindustrial Huallaga</a></div>
+    </div>
+    <span class="h-badge" id="sync-badge">● Sin sincronizar</span>
+    <a id="btn-dashboard" href="#" target="_blank" class="btn-dashboard">📊 Dashboard</a>
+  </div>
+  <div class="h-title"><span>ASISTENTE DE PLANTA DIGITAL · CHIFLES</span></div>
+</header>
+
+<div class="sync-bar">
+  <span id="sync-status">📦 Datos guardados localmente</span>
+  <button class="btn-sync" onclick="intentarSync()">↑ Sincronizar</button>
+</div>
+
+<div class="lote-bar">
+  <span class="lote-id" id="lote-display">—</span>
+  <span class="lote-fecha" id="fecha-display">—</span>
+</div>
+
+<div class="wrap">
+
+  <div class="inputs-card">
+    <div class="sec-label">Inputs globales — compartidos por las 3 pestañas</div>
+    <div class="inputs-grid">
+      <div class="field">
+        <label>Plátano verde (kg)</label>
+        <input type="number" id="kg_platano" value="0" min="1" step="1" oninput="recalcular()">
+      </div>
+      <div class="field">
+        <label>Precio plátano (S/·kg)</label>
+        <input type="number" id="precio_platano" value="0" min="0" step="0.1" oninput="recalcular()">
+      </div>
+      <div class="field">
+        <label>Presentación</label>
+        <select id="presentacion" onchange="recalcular()">
+          <option value="45">45 gramos</option>
+          <option value="75">75 gramos</option>
+          <option value="150">150 gramos</option>
+          <option value="250">250 gramos</option>
+          <option value="500">500 gramos</option>
+          <option value="1000">1000 gramos</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setTab(0,this)">📊 Unidades procesadas</button>
+    <button class="tab" onclick="setTab(1,this)">💰 Costos de producción</button>
+    <button class="tab" onclick="setTab(2,this)">📈 Precio y rentabilidad</button>
+  </div>
+
+  <!-- PESTAÑA 1 -->
+  <div class="tab-pane active" id="pane0">
+    <div class="kpi-grid">
+      <div class="kpi hl">
+        <div class="kpi-l">Plátano verde entrada</div>
+        <div class="kpi-v" id="k1-kg">—</div>
+        <div class="kpi-u">Kg ingresados</div>
+      </div>
+      <div class="kpi ok">
+        <div class="kpi-l">Chifles (producto terminado)</div>
+        <div class="kpi-v verde" id="k1-pt">—</div>
+        <div class="kpi-u">Kg PT (≈33.8% rendimiento)</div>
+      </div>
+      <div class="kpi ok">
+        <div class="kpi-l">Rendimiento global</div>
+        <div class="kpi-v verde" id="k1-rend">33.8</div>
+        <div class="kpi-u">% (pelado + fritado)</div>
+      </div>
+      <div class="kpi ok">
+        <div class="kpi-l">Unidades producidas</div>
+        <div class="kpi-v verde" id="k1-unidades">—</div>
+        <div class="kpi-u" id="k1-pres-label">—</div>
+      </div>
+    </div>
+
+    <div class="flujo-card">
+      <div class="sec-label">Flujo de proceso · Fritados Amazónicos SRL · 12 etapas</div>
+      <div class="flujo-legend">
+        <div class="leg-item"><div class="leg-dot rojo"></div>Cuello de botella</div>
+        <div class="leg-item"><div class="leg-dot ambar"></div>Presión alta</div>
+        <div class="leg-item"><div class="leg-dot verde"></div>Fluye bien</div>
+      </div>
+      <div class="flujo-head">
+        <span>Etapa</span><span>Cap. / Hr</span><span>Nro. Batch</span><span>Estado</span>
+      </div>
+      <div id="flujo-body"></div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 2 -->
+  <div class="tab-pane" id="pane1">
+    <div class="kpi-grid">
+      <div class="kpi hl">
+        <div class="kpi-l">Precio plátano verde</div>
+        <div class="kpi-v" id="k2-precio">—</div>
+        <div class="kpi-u">por kilogramo</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Costo producción x kg PT</div>
+        <div class="kpi-v" id="k2-costo-kg">—</div>
+        <div class="kpi-u">chifles terminados</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Costo producción x unidad</div>
+        <div class="kpi-v" id="k2-costo-und">—</div>
+        <div class="kpi-u" id="k2-und-label">—</div>
+      </div>
+      <div class="kpi ok">
+        <div class="kpi-l">Capital de trabajo</div>
+        <div class="kpi-v verde" id="k2-capital">—</div>
+        <div class="kpi-u">total del lote</div>
+      </div>
+      <div class="kpi warn">
+        <div class="kpi-l">Consumo gas (fritado)</div>
+        <div class="kpi-v" style="color:var(--ambar)" id="k2-gas">—</div>
+        <div class="kpi-u">freidora</div>
+      </div>
+      <div class="kpi info">
+        <div class="kpi-l">Consumo electricidad</div>
+        <div class="kpi-v azul" id="k2-elec">—</div>
+        <div class="kpi-u">cortadora + campana + selladora</div>
+      </div>
+    </div>
+
+    <div class="flujo-card">
+      <div class="sec-label">Desglose ABC de costos</div>
+      <table>
+        <tr><th>Componente</th><th>Tipo</th><th>S/</th><th>%</th></tr>
+        <tr><td>Plátano verde (MP)</td><td>Variable</td><td id="abc-mp">—</td><td id="abc-mp-pct">—</td></tr>
+        <tr><td>Aceite de fritado</td><td>Variable</td><td id="abc-aceite">—</td><td id="abc-aceite-pct">—</td></tr>
+        <tr><td>Sal pulverizada</td><td>Variable</td><td id="abc-sal">—</td><td id="abc-sal-pct">—</td></tr>
+        <tr><td>Empaques + etiquetas + cajas</td><td>Variable</td><td id="abc-emp">—</td><td id="abc-emp-pct">—</td></tr>
+        <tr><td>Gas (fritado)</td><td>Variable</td><td id="abc-gas">—</td><td id="abc-gas-pct">—</td></tr>
+        <tr><td>Electricidad (equipos)</td><td>Variable</td><td id="abc-elec">—</td><td id="abc-elec-pct">—</td></tr>
+        <tr><td>Mano de obra directa</td><td>Variable</td><td id="abc-mod">—</td><td id="abc-mod-pct">—</td></tr>
+        <tr><td>Gastos admin + EPP</td><td>Fijo</td><td id="abc-admin">—</td><td id="abc-admin-pct">—</td></tr>
+        <tr style="font-weight:600;background:var(--c-cream)"><td>TOTAL</td><td></td><td id="abc-total">—</td><td>100%</td></tr>
+      </table>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-l">Horas / Máquina</div>
+        <div class="kpi-v" id="k2-hmaq">—</div>
+        <div class="kpi-u">total equipos</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Horas / Hombre</div>
+        <div class="kpi-v" id="k2-hhom">—</div>
+        <div class="kpi-u">mano de obra</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Nro. de Batches</div>
+        <div class="kpi-v" id="k2-batches">—</div>
+        <div class="kpi-u">lotes de 30 kg</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Días de trabajo</div>
+        <div class="kpi-v" id="k2-dias">—</div>
+        <div class="kpi-u">jornadas de proceso</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 3 -->
+  <div class="tab-pane" id="pane2">
+    <div class="inputs-card">
+      <div class="sec-label">Parámetros de precio</div>
+      <div class="p3-inputs">
+        <div class="field">
+          <label>Utilidad deseada (%)</label>
+          <input type="number" id="utilidad_pct" value="30" min="0" max="200" step="1" oninput="recalcular()">
+        </div>
+        <div class="field">
+          <label>Impuesto / Renta (%)</label>
+          <input type="number" id="impuesto_pct" value="1.5" min="0" max="30" step="0.5" oninput="recalcular()">
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi ok">
+        <div class="kpi-l">Precio de venta x kg PT</div>
+        <div class="kpi-v verde" id="k3-pventa-kg">—</div>
+        <div class="kpi-u">por kg de chifles</div>
+      </div>
+      <div class="kpi ok">
+        <div class="kpi-l">Precio de venta x unidad</div>
+        <div class="kpi-v verde" id="k3-pventa">—</div>
+        <div class="kpi-u" id="k3-pres-label">—</div>
+      </div>
+      <div class="kpi ok">
+        <div class="kpi-l">Utilidad en soles</div>
+        <div class="kpi-v verde" id="k3-utilidad-sol">—</div>
+        <div class="kpi-u">total del lote</div>
+      </div>
+      <div class="kpi info">
+        <div class="kpi-l">Precio con IGV (18%)</div>
+        <div class="kpi-v azul" id="k3-pigv">—</div>
+        <div class="kpi-u">consumidor final x unidad</div>
+      </div>
+    </div>
+
+    <div class="flujo-card">
+      <div class="sec-label">Referencia de escalabilidad (Economías de escala)</div>
+      <table id="tabla-escala">
+        <tr><th>Kg plátano verde</th><th>Kg PT chifles</th><th>Costo x kg PT</th><th>Precio venta kg</th></tr>
+      </table>
+    </div>
+  </div>
+
+  <button class="btn-guardar" onclick="guardarLote()">💾 Guardar Lote</button>
+  <div class="msg-guardado" id="msg-guardado"></div>
+
+  <div class="hist-card">
+    <div class="sec-label" style="margin-bottom:8px">📂 Historial de lotes</div>
+    <div id="hist-body"><div class="hist-empty">Sin registros guardados.</div></div>
+  </div>
+
+</div>
+
+<script>
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  ⚙️  CONFIG_EMPRESA                                                  ║
+// ║  Editar aquí para adaptar la app a una nueva empresa.               ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+const CONFIG_EMPRESA = {
+  nombre:        'FRITADOS AMAZÓNICOS SRL',
+  titulo_app:    'ASISTENTE DE PLANTA DIGITAL · CHIFLES',
+  link_texto:    'CITEagroindustrial Huallaga',
+  link_url:      'https://www.facebook.com/CiteHuallaga',
+  dashboard_url: '#',                    // ← actualizar con URL del dashboard
+  apps_script:   '#',                    // ← actualizar con URL del Apps Script
+  storage_key:   'apd_chifles_fritados',
+  lote_prefijo:  'ChiLote',
+};
+
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  📐  CONFIG_PROCESO                                                  ║
+// ║  Todos los parámetros técnicos y económicos del proceso.            ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+const CONFIG_PROCESO = {
+  // — Presentaciones disponibles
+  presentaciones: [
+    { valor: 45,   etiqueta: '45 gramos'   },
+    { valor: 75,   etiqueta: '75 gramos'   },
+    { valor: 150,  etiqueta: '150 gramos'  },
+    { valor: 250,  etiqueta: '250 gramos'  },
+    { valor: 500,  etiqueta: '500 gramos'  },
+    { valor: 1000, etiqueta: '1000 gramos' },
+  ],
+
+  // — Batch de referencia (kg plátano verde por batch)
+  kg_batch: 30,
+
+  // — Rendimiento global fijo (plátano verde → chifles terminados)
+  rend_global: 0.338,   // 33.8%
+
+  // — Días base para lote de referencia (4000 kg = 22 días según Excel)
+  dias_lote_base: 22,
+  kg_base: 4000,        // referencia de escala
+
+  // — Costos de energía (basados en Excel AAIPRO)
+  // Gas: S/1.10 x kg de chifle PT (del Excel: tarifa gas x kg chifle)
+  gas_x_kg_pt: 1.10,
+  // Electricidad: S/1,548.69 para 4000 kg entrada → 1351 kg PT
+  elec_base: 1548.69,        // S/ totales para el lote base
+  kg_pt_base: 4000 * 0.338, // ≈ 1351 kg PT de referencia
+
+  // — Mano de obra
+  tarifa_mod: 5.28,           // S/ / hora (operario)
+  // Horas hombre para lote base (4000 kg) según Excel: 168.35 h/hombre
+  hhom_base: 168.35,
+  // Horas máquina para lote base: 65.84 h/maq
+  hmaq_base: 65.84,
+
+  // — Insumos variables (S/ por kg de plátano verde procesado)
+  // Aceite x batch: S/3.20/galón, 1 galón por batch de 30 kg verde
+  aceite_x_batch: 3.20,
+  // Aceite freidora (reposición): S/0.83 por galón, proporcional
+  aceite_freidora_x_batch: 0.83,
+  // Sal: S/0.008 x kg PT (muy bajo)
+  sal_x_kg_pt: 0.008,
+
+  // — Empaques (S/ por unidad) — proporcional al 1000g como referencia
+  // Base 1000g del Excel: bolsa + etiqueta + caja + cinta + microfilm + cinta fechadora + flete
+  // Total empaque 1000g ≈ S/1.087/unidad
+  empaque: {
+    45:   0.32 + 0.134 + 0.15 * (45/1000)  + 0.033 * (45/1000)  + 0.055 * (45/1000)  + 0.034 * (45/1000)  + 0.25 * (45/1000),
+    75:   0.32 + 0.134 + 0.15 * (75/1000)  + 0.033 * (75/1000)  + 0.055 * (75/1000)  + 0.034 * (75/1000)  + 0.25 * (75/1000),
+    150:  0.32 + 0.134 + 0.15 * (150/1000) + 0.033 * (150/1000) + 0.055 * (150/1000) + 0.034 * (150/1000) + 0.25 * (150/1000),
+    250:  0.32 + 0.134 + 0.15 * (250/1000) + 0.033 * (250/1000) + 0.055 * (250/1000) + 0.034 * (250/1000) + 0.25 * (250/1000),
+    500:  0.32 + 0.134 + 0.15 * (500/1000) + 0.033 * (500/1000) + 0.055 * (500/1000) + 0.034 * (500/1000) + 0.25 * (500/1000),
+    1000: 0.32 + 0.134 + 0.15              + 0.033              + 0.055              + 0.034              + 0.25,
+  },
+
+  // — Gastos administrativos FIJOS por lote (S/)
+  // Excel: admin S/1,876/mes = jefe planta 1500 + marketing 50 + contabilidad 150 + EPP 176
+  gastos_admin_fijos: 1876,
+
+  // — Etapas del flujo (12 etapas)
+  // cap = capacidad kg/hr de la etapa; merma = proporción; colores = estado visual
+  etapas: [
+    { n:'1. Recepción',          sub:'Balanza · manual',              cap:600,  merma:0,     hmaq:0,     hhom_batch:5/60,   colores:'verde',
+      nroBatch:(kg)=> +(kg/30).toFixed(1) },
+    { n:'2. Lavado verde',       sub:'Manual · tinas de agua',        cap:600,  merma:0,     hmaq:0,     hhom_batch:5/60,   colores:'verde',
+      nroBatch:(kg)=> +(kg/30).toFixed(1) },
+    { n:'3. Pelado',             sub:'Manual · 33.3% merma cáscara',  cap:45,   merma:0.333, hmaq:0,     hhom_batch:40/60,  colores:'ambar',
+      nroBatch:(kg)=> +(kg/30).toFixed(1) },
+    { n:'4. Lavado pelado',      sub:'Manual · 0% merma',             cap:600,  merma:0,     hmaq:0,     hhom_batch:5/60,   colores:'verde',
+      nroBatch:(kg)=> +(kg/30).toFixed(1) },
+    { n:'5. Traslado',           sub:'Manual · a freidora',           cap:600,  merma:0,     hmaq:0,     hhom_batch:1/60,   colores:'verde',
+      nroBatch:(kg)=> +(kg/30).toFixed(1) },
+    { n:'6. Corte',              sub:'Cortadora 21 kg/h · 2.5% merma',cap:21,   merma:0.025, hmaq:10/60, hhom_batch:10/60,  colores:'ambar',
+      nroBatch:(kg)=> +(kg/30).toFixed(1) },
+    { n:'7. Fritado',            sub:'Freidora 12 kg/h · gas · 46.2%',cap:12,  merma:0.462, hmaq:30/60, hhom_batch:10/60,  colores:'rojo',
+      nroBatch:(kg)=> +(kg/30).toFixed(1) },
+    { n:'8. Escurrido',          sub:'Manual · reposo 5 min',         cap:600,  merma:0,     hmaq:0,     hhom_batch:5/60,   colores:'verde',
+      nroBatch:(kg)=> +(kg/30).toFixed(1) },
+    { n:'9. Ensalado',           sub:'Manual · 2 personas · 0.5% sal',cap:600,  merma:0.005, hmaq:0,     hhom_batch:5/60,   colores:'verde',
+      nroBatch:(kg)=> +(kg/30).toFixed(1) },
+    { n:'10. Envasado',          sub:'Selladora · 3% merma',          cap:600,  merma:0.03,  hmaq:0.08,  hhom_batch:0.33/60,colores:'verde',
+      nroBatch:(kg,pres)=> Math.floor(kg*CONFIG_PROCESO.rend_global*1000/pres) },
+    { n:'11. Etiquetado',        sub:'Manual + selladora · 0% merma', cap:600,  merma:0,     hmaq:0.08,  hhom_batch:0.33/60,colores:'verde',
+      nroBatch:(kg,pres)=> Math.floor(kg*CONFIG_PROCESO.rend_global*1000/pres) },
+    { n:'12. Almacenamiento',    sub:'PT listo para despacho',        cap:600,  merma:0,     hmaq:0,     hhom_batch:5/60,   colores:'verde',
+      nroBatch:(kg,pres)=> Math.floor(kg*CONFIG_PROCESO.rend_global*1000/pres) },
+  ],
+
+  // — Escalas de referencia (del Excel AAIPRO)
+  escalas_kg: [500, 1000, 1500, 2000, 4000],
+};
+
+// ╔══════════════════════════════════════════════════════════════════════╗
+// ║  📊  CONFIG_DASHBOARD                                                ║
+// ║  Columnas que se guardan en localStorage y sincronizan a Sheets.   ║
+// ╚══════════════════════════════════════════════════════════════════════╝
+const CONFIG_DASHBOARD = {
+  columnas: [
+    { key: 'lote',                label: 'Lote ID'                },
+    { key: 'fecha_proceso',       label: 'Fecha'                  },
+    { key: 'kg_platano',          label: 'Plátano verde (kg)'     },
+    { key: 'precio_platano',      label: 'Precio MP (S/kg)'       },
+    { key: 'presentacion_gramos', label: 'Presentación (g)'       },
+    { key: 'kg_pt',               label: 'Chifles PT (kg)'        },
+    { key: 'unidades_producidas', label: 'Unidades'               },
+    { key: 'costo_kg_pt',         label: 'Costo x kg PT (S/)'     },
+    { key: 'costo_und',           label: 'Costo x unidad (S/)'    },
+    { key: 'capital_trabajo',     label: 'Capital trabajo (S/)'   },
+    { key: 'horas_maquinas',      label: 'H/Máquina'              },
+    { key: 'horas_hombre',        label: 'H/Hombre'               },
+    { key: 'gas_soles',           label: 'Gas (S/)'               },
+    { key: 'electricidad_soles',  label: 'Electricidad (S/)'      },
+    { key: 'precio_venta_kg',     label: 'Precio venta kg (S/)'   },
+    { key: 'precio_venta_und',    label: 'Precio venta und (S/)'  },
+    { key: 'utilidad_sol',        label: 'Utilidad lote (S/)'     },
+  ],
+};
+
+// ══════════════════════════════════════════
+// ESTADO INTERNO
+// ══════════════════════════════════════════
+let calc = {};
+
+// ══════════════════════════════════════════
+// CÁLCULOS PRINCIPALES
+// ══════════════════════════════════════════
+function recalcular() {
+  const CF   = CONFIG_PROCESO;
+  const kg   = parseFloat(document.getElementById('kg_platano').value)   || 0;
+  const precio = parseFloat(document.getElementById('precio_platano').value) || 0;
+  const pres   = parseInt(document.getElementById('presentacion').value) || 45;
+  const util   = parseFloat(document.getElementById('utilidad_pct').value)   || 30;
+  const imp    = parseFloat(document.getElementById('impuesto_pct').value)   || 1.5;
+
+  if (kg <= 0) return;
+
+  const batches  = kg / CF.kg_batch;
+  const kg_pt    = +(kg * CF.rend_global).toFixed(2);
+  const unidades = Math.floor(kg_pt * 1000 / pres);
+  const factor   = kg / CF.kg_base;
+
+  // — Costos variables
+  const costo_mp     = kg * precio;
+  const costo_aceite = batches * (CF.aceite_x_batch + CF.aceite_freidora_x_batch);
+  const costo_sal    = kg_pt * CF.sal_x_kg_pt;
+  const empx         = CF.empaque[pres] || CF.empaque[1000];
+  const costo_emp    = unidades * empx;
+
+  // — Energía: gas proporcional a kg PT; electricidad proporcional al factor
+  const costo_gas    = kg_pt * CF.gas_x_kg_pt;
+  const costo_elec   = +(CF.elec_base * factor).toFixed(2);
+
+  // — Mano de obra proporcional al factor
+  const horas_hom  = +(CF.hhom_base * factor).toFixed(2);
+  const horas_maq  = +(CF.hmaq_base * factor).toFixed(2);
+  const costo_mod  = +(horas_hom * CF.tarifa_mod).toFixed(2);
+
+  // — Gastos fijos
+  const costo_admin = CF.gastos_admin_fijos;
+
+  // — Días proporcionales (22 días para 4000 kg)
+  const dias_lote = Math.max(Math.round(factor * CF.dias_lote_base), 1);
+
+  const capital_trabajo = costo_mp + costo_aceite + costo_sal + costo_emp
+                        + costo_gas + costo_elec + costo_mod + costo_admin;
+
+  const costo_kg_pt = kg_pt > 0 ? capital_trabajo / kg_pt : 0;
+  const costo_und   = unidades > 0 ? capital_trabajo / unidades : 0;
+
+  const precio_venta_kg  = costo_kg_pt  * (1 + util/100) * (1 + imp/100);
+  const precio_venta_und = costo_und    * (1 + util/100) * (1 + imp/100);
+  const precio_igv       = precio_venta_und * 1.18;
+  const utilidad_sol     = precio_venta_und * unidades * (util/100);
+
+  calc = {
+    kg, precio, pres, util, imp,
+    batches, kg_pt, unidades, factor, dias_lote,
+    horas_maq, horas_hom,
+    costo_mp, costo_aceite, costo_sal, costo_emp,
+    costo_gas, costo_elec, costo_mod, costo_admin,
+    capital_trabajo, costo_kg_pt, costo_und,
+    precio_venta_kg, precio_venta_und, precio_igv, utilidad_sol,
+  };
+
+  renderP1();
+  renderFlujo(kg, pres);
+  renderP2();
+  renderP3();
+}
+
+// ══════════════════════════════════════════
+// RENDER PESTAÑA 1
+// ══════════════════════════════════════════
+function renderP1() {
+  const c = calc;
+  setText('k1-kg',       fmt(c.kg));
+  setText('k1-pt',       fmt(c.kg_pt, 2));
+  setText('k1-rend',     '33.8');
+  setText('k1-unidades', fmtInt(c.unidades));
+  setText('k1-pres-label', `Bolsas de ${c.pres}g`);
+}
+
+function renderFlujo(kg, pres) {
+  const CF      = CONFIG_PROCESO;
+  const batches = kg / CF.kg_batch;
+  const body    = document.getElementById('flujo-body');
+  let html      = '';
+
+  CF.etapas.forEach((e, i) => {
+    const horas_disp = CF.dias_lote_base * 8;
+    const batch_max  = e.cap > 0 ? (e.cap * horas_disp) / CF.kg_batch : 9999;
+    const uso_pct    = batch_max < 9999 ? Math.min((batches / batch_max) * 100, 100) : 0;
+
+    let estadoClass, estadoTxt;
+    if (e.colores === 'rojo' || uso_pct >= 80) {
+      estadoClass = 'badge-rojo'; estadoTxt = 'Cuello botella';
+    } else if (e.colores === 'ambar' || uso_pct >= 50) {
+      estadoClass = 'badge-ambar'; estadoTxt = 'Presión alta';
+    } else {
+      estadoClass = 'badge-verde'; estadoTxt = 'Fluye bien';
+    }
+
+    const nro_batch  = e.nroBatch(kg, pres);
+    const barColor   = estadoClass === 'badge-rojo' ? 'var(--rojo)' : estadoClass === 'badge-ambar' ? 'var(--ambar)' : 'var(--verde)';
+    const pct_show   = Math.round(uso_pct);
+
+    html += `
+    <div class="etapa-row">
+      <div class="etapa-num ${e.colores}">${i+1}</div>
+      <div class="etapa-info">
+        <div class="etapa-nombre">${e.n}</div>
+        <div class="etapa-sub">${e.sub}</div>
+      </div>
+      <div class="etapa-bar-wrap">
+        <div class="etapa-bar-bg"><div class="etapa-bar-fill" style="width:${pct_show}%;background:${barColor}"></div></div>
+        <div class="etapa-bar-pct">${pct_show}%</div>
+      </div>
+      <div class="etapa-batch">${nro_batch}</div>
+      <div class="etapa-badge"><span class="badge ${estadoClass}">${estadoTxt}</span></div>
+    </div>`;
+    if (i < CF.etapas.length - 1) html += `<div class="etapa-arrow">↓</div>`;
+  });
+  body.innerHTML = html;
+}
+
+// ══════════════════════════════════════════
+// RENDER PESTAÑA 2
+// ══════════════════════════════════════════
+function renderP2() {
+  const c  = calc;
+  const sf = s => `S/ ${fmt(s)}`;
+
+  setText('k2-precio',    sf(c.precio));
+  setText('k2-costo-kg',  sf(c.costo_kg_pt));
+  setText('k2-costo-und', sf(c.costo_und));
+  setText('k2-und-label', `bolsa ${c.pres}g`);
+  setText('k2-capital',   sf(c.capital_trabajo));
+  setText('k2-gas',       sf(c.costo_gas));
+  setText('k2-elec',      sf(c.costo_elec));
+  setText('k2-hmaq',      fmt(c.horas_maq));
+  setText('k2-hhom',      fmt(c.horas_hom));
+  setText('k2-batches',   fmt(c.batches, 1));
+  setText('k2-dias',      c.dias_lote || 1);
+
+  const total = c.capital_trabajo;
+  const pct   = v => total > 0 ? fmt((v/total)*100,1)+'%' : '—';
+
+  setText('abc-mp',         sf(c.costo_mp));         setText('abc-mp-pct',         pct(c.costo_mp));
+  setText('abc-aceite',     sf(c.costo_aceite));     setText('abc-aceite-pct',     pct(c.costo_aceite));
+  setText('abc-sal',        sf(c.costo_sal));        setText('abc-sal-pct',        pct(c.costo_sal));
+  setText('abc-emp',        sf(c.costo_emp));        setText('abc-emp-pct',        pct(c.costo_emp));
+  setText('abc-gas',        sf(c.costo_gas));        setText('abc-gas-pct',        pct(c.costo_gas));
+  setText('abc-elec',       sf(c.costo_elec));       setText('abc-elec-pct',       pct(c.costo_elec));
+  setText('abc-mod',        sf(c.costo_mod));        setText('abc-mod-pct',        pct(c.costo_mod));
+  setText('abc-admin',      sf(c.costo_admin));      setText('abc-admin-pct',      pct(c.costo_admin));
+  setText('abc-total',      sf(total));
+}
+
+// ══════════════════════════════════════════
+// RENDER PESTAÑA 3
+// ══════════════════════════════════════════
+function renderP3() {
+  const c  = calc;
+  const CF = CONFIG_PROCESO;
+
+  setText('k3-pventa-kg',   `S/ ${fmt(c.precio_venta_kg)}`);
+  setText('k3-pventa',      `S/ ${fmt(c.precio_venta_und)}`);
+  setText('k3-pres-label',  `por bolsa ${c.pres}g`);
+  setText('k3-utilidad-sol',`S/ ${fmt(c.utilidad_sol)}`);
+  setText('k3-pigv',        `S/ ${fmt(c.precio_igv)}`);
+
+  // Tabla escalabilidad
+  const tbody = document.getElementById('tabla-escala');
+  // Limpiar filas anteriores (mantener header)
+  while (tbody.rows.length > 1) tbody.deleteRow(1);
+
+  CF.escalas_kg.forEach(kg_esc => {
+    const kg_pt_e  = +(kg_esc * CF.rend_global).toFixed(2);
+    const bat_e    = kg_esc / CF.kg_batch;
+    const und_e    = Math.floor(kg_pt_e * 1000 / c.pres);
+    const f_e      = kg_esc / CF.kg_base;
+    const empx     = CF.empaque[c.pres] || CF.empaque[1000];
+
+    const cap_e = kg_esc * c.precio
+                + bat_e * (CF.aceite_x_batch + CF.aceite_freidora_x_batch)
+                + kg_pt_e * CF.sal_x_kg_pt
+                + und_e * empx
+                + kg_pt_e * CF.gas_x_kg_pt
+                + CF.elec_base * f_e
+                + CF.hhom_base * f_e * CF.tarifa_mod
+                + CF.gastos_admin_fijos;
+
+    const ckg_e = kg_pt_e > 0 ? cap_e / kg_pt_e : 0;
+    const pv_e  = ckg_e * (1 + c.util/100) * (1 + c.imp/100);
+
+    const tr = tbody.insertRow();
+    if (kg_esc === CF.escalas_kg[CF.escalas_kg.length - 1])
+      tr.style.cssText = 'background:var(--c-cream);font-weight:600';
+    tr.innerHTML = `<td>${kg_esc}</td><td>${fmt(kg_pt_e,1)} kg</td><td>S/ ${fmt(ckg_e)}</td><td>S/ ${fmt(pv_e)}</td>`;
+  });
+}
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+function setTab(idx, btn) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-pane').forEach((p,i) => p.classList.toggle('active', i === idx));
+}
+
+// ══════════════════════════════════════════
+// GUARDAR LOTE
+// ══════════════════════════════════════════
+function generarLoteId() {
+  const hoy = new Date();
+  const dd  = String(hoy.getDate()).padStart(2,'0');
+  const mm  = String(hoy.getMonth()+1).padStart(2,'0');
+  const yyyy = hoy.getFullYear();
+  const prefijo = `${CONFIG_EMPRESA.lote_prefijo}_${dd}${mm}${yyyy}`;
+  const hist = JSON.parse(localStorage.getItem(CONFIG_EMPRESA.storage_key) || '[]');
+  const seq  = String(hist.filter(r => r.lote && r.lote.startsWith(prefijo)).length + 1).padStart(2,'0');
+  return `${prefijo}${seq}`;
+}
+
+function formatFecha(d) {
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+}
+
+function guardarLote() {
+  recalcular();
+  const c = calc;
+  if (!c.kg || c.kg <= 0) { mostrarMsg('Ingresa los datos antes de guardar.', false); return; }
+
+  const hoy   = new Date();
+  const lote  = generarLoteId();
+  const fecha = formatFecha(hoy);
+
+  const registro = {
+    lote,
+    fecha_proceso:       fecha,
+    kg_platano:          c.kg,
+    precio_platano:      c.precio,
+    presentacion_gramos: c.pres,
+    kg_pt:               +c.kg_pt.toFixed(2),
+    unidades_producidas: c.unidades,
+    costo_kg_pt:         +c.costo_kg_pt.toFixed(4),
+    costo_und:           +c.costo_und.toFixed(4),
+    capital_trabajo:     +c.capital_trabajo.toFixed(2),
+    horas_maquinas:      c.horas_maq,
+    horas_hombre:        c.horas_hom,
+    gas_soles:           +c.costo_gas.toFixed(2),
+    electricidad_soles:  +c.costo_elec.toFixed(2),
+    precio_venta_kg:     +c.precio_venta_kg.toFixed(4),
+    precio_venta_und:    +c.precio_venta_und.toFixed(4),
+    utilidad_sol:        +c.utilidad_sol.toFixed(2),
+    sincronizado:        false,
+    timestamp:           hoy.toISOString(),
+  };
+
+  const hist = JSON.parse(localStorage.getItem(CONFIG_EMPRESA.storage_key) || '[]');
+  hist.unshift(registro);
+  localStorage.setItem(CONFIG_EMPRESA.storage_key, JSON.stringify(hist));
+
+  document.getElementById('lote-display').textContent  = lote;
+  document.getElementById('fecha-display').textContent = fecha;
+
+  mostrarMsg(`✅ Lote ${lote} guardado localmente.`, true);
+  renderHistorial();
+  intentarSync();
+}
+
+// ══════════════════════════════════════════
+// SYNC GOOGLE SHEETS
+// ══════════════════════════════════════════
+function intentarSync() {
+  const KEY  = CONFIG_EMPRESA.storage_key;
+  const URL  = CONFIG_EMPRESA.apps_script;
+  const hist = JSON.parse(localStorage.getItem(KEY) || '[]');
+  const pend = hist.filter(r => !r.sincronizado);
+  if (!pend.length) {
+    setText('sync-status', '✅ Todo sincronizado');
+    setText('sync-badge',  '● Sincronizado');
+    return;
+  }
+  if (URL === '#' || !navigator.onLine) {
+    setText('sync-status', `📦 ${pend.length} lote(s) pendiente(s) — sin configurar o sin internet`);
+    return;
+  }
+  pend.forEach(reg => {
+    const fd = new FormData();
+    fd.append('data', JSON.stringify(reg));
+    fetch(URL, { method:'POST', mode:'no-cors', body: fd })
+      .then(() => {
+        const h   = JSON.parse(localStorage.getItem(KEY) || '[]');
+        const idx = h.findIndex(r => r.lote === reg.lote);
+        if (idx >= 0) { h[idx].sincronizado = true; localStorage.setItem(KEY, JSON.stringify(h)); }
+        renderHistorial();
+        const aun = JSON.parse(localStorage.getItem(KEY) || '[]').filter(r => !r.sincronizado);
+        if (!aun.length) { setText('sync-status','✅ Todo sincronizado'); setText('sync-badge','● Sincronizado'); }
+      })
+      .catch(() => {
+        setText('sync-status', `⚠️ Error de red — ${pend.length} pendiente(s)`);
+        setText('sync-badge',  '● Error red');
+      });
+  });
+}
+
+window.addEventListener('online', intentarSync);
+
+// ══════════════════════════════════════════
+// HISTORIAL
+// ══════════════════════════════════════════
+function renderHistorial() {
+  const KEY  = CONFIG_EMPRESA.storage_key;
+  const hist = JSON.parse(localStorage.getItem(KEY) || '[]');
+  const body = document.getElementById('hist-body');
+  if (!hist.length) { body.innerHTML = '<div class="hist-empty">Sin registros guardados.</div>'; return; }
+
+  let html = `<table><tr>
+    <th>Lote</th><th>Fecha</th><th>Kg MP</th><th>Pres.</th>
+    <th>Kg PT</th><th>Unid.</th><th>Costo/kg</th><th>Capital</th><th>Estado</th><th></th></tr>`;
+  hist.forEach(r => {
+    const badge = r.sincronizado
+      ? '<span class="badge badge-verde">✓ Sheets</span>'
+      : '<span class="badge badge-ambar">Pendiente</span>';
+    const btn = r.sincronizado
+      ? `<button onclick="eliminarLote('${r.lote}')" style="background:none;border:none;cursor:pointer;font-size:14px;color:var(--rojo)">🗑️</button>`
+      : `<span style="font-size:12px;color:var(--c-border)">🔒</span>`;
+    html += `<tr>
+      <td style="font-weight:600;font-size:10px">${r.lote}</td>
+      <td>${r.fecha_proceso}</td>
+      <td>${r.kg_platano}</td>
+      <td>${r.presentacion_gramos}g</td>
+      <td>${fmt(r.kg_pt,1)}</td>
+      <td>${fmtInt(r.unidades_producidas)}</td>
+      <td>S/ ${fmt(r.costo_kg_pt)}</td>
+      <td>S/ ${fmt(r.capital_trabajo)}</td>
+      <td>${badge}</td>
+      <td style="text-align:center">${btn}</td></tr>`;
+  });
+  html += '</table>';
+  body.innerHTML = html;
+
+  const pend = hist.filter(r => !r.sincronizado).length;
+  setText('sync-status', pend > 0 ? `📦 ${pend} lote(s) sin sincronizar` : '✅ Todo sincronizado');
+  setText('sync-badge',  pend > 0 ? `● ${pend} pendiente(s)` : '● Sincronizado');
+}
+
+// ══════════════════════════════════════════
+// ELIMINAR LOTE
+// ══════════════════════════════════════════
+function eliminarLote(lote_id) {
+  if (!confirm(`¿Eliminar el lote ${lote_id} del historial local?\nYa está guardado en Google Sheets.`)) return;
+  const KEY = CONFIG_EMPRESA.storage_key;
+  let hist = JSON.parse(localStorage.getItem(KEY) || '[]');
+  hist = hist.filter(r => r.lote !== lote_id);
+  localStorage.setItem(KEY, JSON.stringify(hist));
+  renderHistorial();
+}
+
+// ══════════════════════════════════════════
+// UTILIDADES
+// ══════════════════════════════════════════
+function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+function fmt(n, dec=2) {
+  if (n === undefined || n === null || isNaN(n)) return '—';
+  return Number(n).toLocaleString('es-PE', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+}
+function fmtInt(n) {
+  if (n === undefined || n === null || isNaN(n)) return '—';
+  return Number(n).toLocaleString('es-PE');
+}
+function mostrarMsg(txt, ok) {
+  const el = document.getElementById('msg-guardado');
+  el.textContent = txt;
+  el.className = 'msg-guardado ' + (ok ? 'ok' : 'err');
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+(function init() {
+  const hoy = new Date();
+  document.getElementById('lote-display').textContent  = generarLoteId();
+  document.getElementById('fecha-display').textContent = formatFecha(hoy);
+  renderHistorial();
+})();
+</script>
+</body>
+</html>
